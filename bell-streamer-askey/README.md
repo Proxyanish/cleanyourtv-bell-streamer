@@ -1,0 +1,52 @@
+# Bell Streamer (Askey sti6130d324, Android TV 12)
+
+A fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) set up for the Bell Streamer
+(Bell Canada's Askey box, codename `sti6130d324`, Amlogic, Android TV 12, firmware `STTC.20260820`).
+Everything outside this folder and the launcher changes listed below is the upstream project, under its
+MIT licence.
+
+## What is here
+
+- `debloat.txt`: 13 packages disabled (not uninstalled) on this box, with opt-in lines for Assistant,
+  Chromecast, the stock screensaver and the streaming apps. Applied and kept across reboots on one box.
+- Launcher changes in `launcher/`, all marked "Local patch" in the source:
+  - **Fibe TV tile.** Bell's Fibe app answers only `MAIN`/`HOME`, so it had no tile. A dock app with
+    neither a leanback nor a launcher entry now gets one from its HOME activity. It is labelled
+    "Home TV" here (`app_labels`, `app_banners` in `config.xml`).
+  - **Nepali (Bikram Sambat) date** under the top-right buttons, three lines: weekday and date in
+    Devanagari, the date in Latin letters, and the Gregorian date (`nepali_date`). Also shown on the
+    clock screensaver. The month table is from medic/bikram-sambat (Apache 2.0, see
+    `launcher/LICENSE-bikram-sambat`).
+  - **Weather line** under the clock from Open-Meteo (`header_weather`). Off until you set `latitude`
+    and `longitude` in `config.xml`. This adds the `INTERNET` permission to the launcher; only the two
+    coordinates are sent.
+  - **Wi-Fi button** as an icon alone, green while connected and grey while not (`wifi_icon_status`).
+  - A larger clock, and a text banner for StbEmu.
+
+## What this box needs
+
+- **Home button.** Bell's Fibe app registers as Home with priority 2, so
+  `cmd package set-home-activity` reports success and changes nothing. Install with the Home key
+  service instead and leave Bell's app enabled, since it is also the TV service:
+
+  ```
+  launcher\build-and-install.ps1 -TvHost <tv ip> -StockLauncher none -HomeKeyService
+  ```
+
+- **Held Volume keys.** With the key service filtering keys, a held Volume key steps once and stops.
+  Put `"volume_pauses_filter": true` in your theme's `config.json`: the first press steps once, a hold
+  within the next 4 seconds repeats.
+- **Network debugging.** Developer options → USB debugging opens port 5555 on this box; toggle it off
+  and on, then restart, if the port stays closed.
+
+## Apply the list
+
+```
+tools\disable.ps1 -TvHost <tv ip> bell-streamer-askey\debloat.txt
+tools\restore.ps1 -TvHost <tv ip> bell-streamer-askey\debloat.txt
+```
+
+## Not tested
+
+Other Bell boxes (the ARRIS VIP7802 is a different device), other firmware versions, and a factory
+reset with the Play Auto Install package disabled.

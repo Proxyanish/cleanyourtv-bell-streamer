@@ -1,0 +1,60 @@
+# Bell Streamer (Askey, codename sti6130d324, Amlogic), Android TV 12 (SDK 31),
+# firmware STTC.20260820 0.30S-0001-101-UDN release-keys.
+# Applied on one box and kept across reboots.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh <path to this file>
+# Undo:    TV_HOST=<tv ip> tools/restore.sh <path to this file>
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Home on this box is the Fibe TV app itself
+# (com.quickplay.android.bellmediaplayer/ca.bell.fiberemote.tv.MainTvActivity); the only other
+# HOME answer is com.android.tv.settings/.system.FallbackHome. It is not in this list.
+
+# Google extras most owners would not miss
+com.google.android.feedback             # Google's crash/feedback reporter
+com.google.android.play.games           # Play Games
+com.google.android.videos               # Google Play Movies & TV storefront
+com.google.android.youtube.tvmusic      # YouTube Music (regular YouTube is separate and untouched)
+com.google.android.tvrecommendations    # recommendation rows for Google's launcher, which this box does not use
+com.google.android.partnersetup         # partner-app attribution
+com.google.android.onetimeinitializer   # one-time setup leftovers
+com.google.android.syncadapters.calendar  # calendar sync
+com.android.providers.calendar          # calendar storage, nothing on a TV box uses it
+
+# Android leftovers with no use on a TV box
+com.android.printspooler                # printing
+com.android.dreams.basic                # stock "colors" screensaver (Google's ambient screensaver is separate)
+com.android.wallpaperbackup             # wallpaper backup agent
+
+# Play Auto Install config: re-pushes Bell's chosen app set after a factory reset.
+# Re-enable before a factory reset if you want that app set restored automatically.
+android.autoinstalls.config.askey.tvbox
+
+# --- Opt-in: features. Uncomment only what you are sure you don't use.
+# com.google.android.katniss              # Google Assistant / voice search (the remote's mic button)
+# com.google.android.apps.mediashell      # Chromecast built-in (casting from a phone or laptop)
+# com.google.android.backdrop             # Google's ambient screensaver
+# com.google.android.tv.remote.service    # lets a phone act as a remote / keyboard
+# com.google.android.marvin.talkback      # TalkBack screen reader
+# com.google.android.tts                  # Google text-to-speech (TalkBack and Assistant voices use it)
+
+# --- Opt-in: streaming apps. Uncomment only what you don't use.
+# com.netflix.ninja                       # Netflix
+# com.google.android.youtube.tv           # YouTube
+# com.amazon.amazonvideo.livingroom       # Prime Video
+# ca.bellmedia.cravetv                    # Crave
+# com.apple.atve.androidtv.appletv        # Apple TV
+# com.spotify.tv.android                  # Spotify
+
+# Kept deliberately, not offered:
+# - com.quickplay.android.bellmediaplayer: the Fibe TV app, and the only real Home on this box.
+# - ca.bell.chiclet.fibehelper, ca.bell.chiclet.setup, ca.bell.chiclet.overlay.bellfiberemote: Bell's
+#   helper, setup customizer and remote overlay.
+# - com.omni.sci: Askey service that starts at boot under the system UID; purpose not established,
+#   so it stays.
+# - com.omni.ota_upgrade: the firmware updater, so updates keep arriving.
+# - com.omni.simplesetup: Bluetooth setup/pairing service (remote pairing).
+# - com.droidlogic*: Amlogic platform (Dolby audio, global keys, subtitles, TV settings).
+# - com.google.android.tungsten.setupwraith: setup wizard; disabling it risks the saved Wi-Fi network.
+# - com.android.vending, com.google.android.gms, com.google.android.gsf, the keyboard, Bluetooth.
+# - Your own installs (IPTV players, NetTV and the like) are not part of this list.

@@ -592,7 +592,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         showStats = cfg.showStats;
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
-        shamsi = cfg.shamsiDate;
+        shamsi = cfg.shamsiDate || getResources().getBoolean(R.bool.nepali_date);  // local patch: nepali_date reuses the Shamsi line
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
@@ -609,6 +609,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             date.setTextSize(11f);
             lunarDate.setTextSize(11f);
             date.setPadding(0, (int) (4 * density), 0, 0);
+            if (getResources().getBoolean(R.bool.nepali_date)) {  // local patch: three lines, the Gregorian one inside them
+                shamsiDate.setSingleLine(false);
+                shamsiDate.setMaxLines(3);
+                shamsiDate.setTextSize(23f);
+                shamsiDate.setLineSpacing(3 * density, 1f);
+                date.setVisibility(View.GONE);
+                ((TextView) findViewById(R.id.clock)).setTextSize(66f);  // local patch: a clock to balance the date block
+                ((TextView) findViewById(R.id.ampm)).setTextSize(18f);
+                // Local patch: the block sits under the Wi-Fi / Settings pills, right-aligned; the pills move to the top.
+                View pills = findViewById(R.id.topButtons);
+                if (shamsiDate.getParent() != pills.getParent()) {
+                    ((ViewGroup) shamsiDate.getParent()).removeView(shamsiDate);
+                    findViewById(R.id.clockDivider).setVisibility(View.GONE);
+                    RelativeLayout.LayoutParams plp = (RelativeLayout.LayoutParams) pills.getLayoutParams();
+                    plp.removeRule(RelativeLayout.ALIGN_BOTTOM);
+                    plp.addRule(RelativeLayout.ALIGN_PARENT_TOP);
+                    pills.setLayoutParams(plp);
+                    RelativeLayout.LayoutParams dlp = new RelativeLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    dlp.addRule(RelativeLayout.BELOW, R.id.topButtons);
+                    dlp.addRule(RelativeLayout.ALIGN_PARENT_END);
+                    dlp.topMargin = (int) (8 * density);
+                    dlp.setMarginEnd((int) (6 * density));
+                    shamsiDate.setGravity(Gravity.END);
+                    ((ViewGroup) pills.getParent()).addView(shamsiDate, dlp);
+                }
+            }
         }
         vpnApp = cfg.vpnApp;
         vpnPill = cfg.vpnPill && !cfg.topMenu;
@@ -896,6 +923,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             tlp.bottomMargin = 0;
             topButtons.setLayoutParams(tlp);
             topButtons.setGravity(Gravity.CENTER_VERTICAL);
+        }
+        if (getResources().getBoolean(R.bool.wifi_icon_status)) {  // local patch: no network name, green or grey icon
+            wifiIconOnly = true;
+            if (!iconOnlyButtons || cfg.wifiLabelWidth > 0) makeIconOnly(btnWifi);
+            wifiOnlineTint = ColorStateList.valueOf(0xFF34C759);
+            wifiPlainTint = ColorStateList.valueOf(0xFF8E8E93);
+            wifiNoInternetTint = null;
         }
         if (iconOnlyButtons) {
             if (cfg.wifiLabelWidth > 0) btnWifi.setMaxWidth(Math.round(cfg.wifiLabelWidth * density));
@@ -2326,7 +2360,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         statsBg = null;
         // Paused (the quick panel or an app on top): keep the last line on screen. Taking it away moved the grid up
         // under a glass highlight that stayed put.
-        if (!showStats) stats.setVisibility(View.GONE);
+        if (!showStats && !getResources().getBoolean(R.bool.header_weather)) stats.setVisibility(View.GONE);
     }
 
     /** One quiet line, e.g. "CPU 8%  ·  Memory 430 MB free  ·  Storage 3.1 GB free". Runs off the main thread. */
@@ -2813,8 +2847,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     : getString(R.string.greeting_with_name, getString(res), greetingName));
             greeting.setTextColor(greetingColor);
         }
-        if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
+        if (shamsi) shamsiDate.setText(getResources().getBoolean(R.bool.nepali_date) ? Nepali.today() : Shamsi.today(getResources()));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
+        if (!showStats && getResources().getBoolean(R.bool.header_weather)) {  // local patch
+            Weather.into(stats, getString(R.string.latitude).trim(), getString(R.string.longitude).trim());
+        }
     }
 
     // ---- race-weekend panel (a theme's race_calendar) -----------------------------------------------

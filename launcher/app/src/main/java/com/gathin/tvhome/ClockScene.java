@@ -79,6 +79,16 @@ final class ClockScene {
     /** root is the inflated dream_clock layout. */
     ClockScene(View root) {
         content = root.findViewById(R.id.dreamContent);
+        // Local patch: the Bikram Sambat date ahead of the Gregorian one (nepali_date).
+        android.widget.TextClock dreamDate = root.findViewById(R.id.dreamDate);
+        String nepali = root.getResources().getBoolean(R.bool.nepali_date) ? Nepali.shortLine() : "";
+        if (dreamDate != null && !nepali.isEmpty()) {
+            String format = "'" + nepali + "'   '·'   EEEE, MMMM d";
+            dreamDate.setFormat12Hour(format);
+            dreamDate.setFormat24Hour(format);
+            dreamDate.setLetterSpacing(0.06f);
+            dreamDate.setTextSize(22f);
+        }
         clockRefresh = new ClockRefresh(content);
         ambient = root.findViewById(R.id.dreamAmbient);
         glow = new GradientDrawable();

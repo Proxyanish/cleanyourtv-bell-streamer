@@ -282,6 +282,19 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                         && seen.add(ri.activityInfo.packageName)) found.add(ri);
             }
         }
+        // Local patch (Bell Streamer): a dock app with neither a leanback nor a launcher entry still gets a
+        // tile, from its HOME activity. The Fibe TV app only answers MAIN/HOME. homeOnlyDock marker.
+        for (String dockPkg : favourites) {
+            boolean have = false;
+            for (ResolveInfo ri : found) {
+                if (ri.activityInfo != null && dockPkg.equals(ri.activityInfo.packageName)) { have = true; break; }
+            }
+            if (have || dockPkg.equals(ctx.getPackageName())) continue;
+            for (ResolveInfo ri : pm.queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(dockPkg), 0)) {
+                if (ri.activityInfo != null && ri.activityInfo.exported) { found.add(ri); added.add(dockPkg); break; }
+            }
+        }
         Map<String, Cards.Card> cardByPkg = new HashMap<>();
         for (Cards.Card c : cards) cardByPkg.put(c.pkg, c);
         List<Entry> fresh = new ArrayList<>();
