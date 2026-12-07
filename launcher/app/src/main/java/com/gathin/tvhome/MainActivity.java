@@ -187,6 +187,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
     private boolean showInputsPill = true;
     private TextView btnWifi;
+    private static long speakerAsked;
     /** The network pill's icon as last set, so a refresh that changes nothing does not lay the top bar out again. */
     private int wifiIcon;
     /** The pills have been filled in once; later resumes refresh them after the first frame. */
@@ -461,6 +462,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        String credit = getString(R.string.credit_line).trim();  // local patch: a tiny line in the top right corner
+        if (!credit.isEmpty()) {
+            TextView creditView = new TextView(this);
+            creditView.setText(credit);
+            creditView.setTextSize(8f);
+            creditView.setTextColor(0x99FFFFFF);
+            creditView.setLetterSpacing(0.08f);
+            float creditDp = getResources().getDisplayMetrics().density;
+            android.widget.FrameLayout.LayoutParams creditParams = new android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.TOP | android.view.Gravity.END);
+            creditParams.topMargin = (int) (8 * creditDp);
+            creditParams.rightMargin = (int) (58 * creditDp);
+            addContentView(creditView, creditParams);
+        }
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
@@ -1141,6 +1157,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        // Local patch: ask the Bluetooth Connect add-on to connect its preferred speaker, at most every 2 minutes.
+        long sinceBoot = android.os.SystemClock.elapsedRealtime();
+        if (sinceBoot - speakerAsked > 120_000L || speakerAsked == 0) {
+            speakerAsked = sinceBoot;
+            try {
+                sendBroadcast(new Intent("com.gathin.btconnect.AUTO_CONNECT")
+                        .setClassName("com.gathin.btconnect", "com.gathin.btconnect.AutoConnect")
+                        .addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES));
+            } catch (RuntimeException notInstalled) {
+                // The add-on is optional.
+            }
+        }
         resumed = true;
         inFront = true;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
@@ -2847,7 +2875,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     : getString(R.string.greeting_with_name, getString(res), greetingName));
             greeting.setTextColor(greetingColor);
         }
-        if (shamsi) shamsiDate.setText(getResources().getBoolean(R.bool.nepali_date) ? Nepali.today() : Shamsi.today(getResources()));
+        if (shamsi) shamsiDate.setText(getResources().getBoolean(R.bool.nepali_date) ? Nepali.today(getResources()) : Shamsi.today(getResources()));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
         if (!showStats && getResources().getBoolean(R.bool.header_weather)) {  // local patch
             Weather.into(stats, getString(R.string.latitude).trim(), getString(R.string.longitude).trim());
