@@ -46,6 +46,20 @@ tools\disable.ps1 -TvHost <tv ip> bell-streamer-askey\debloat.txt
 tools\restore.ps1 -TvHost <tv ip> bell-streamer-askey\debloat.txt
 ```
 
+## Add-ons on this box
+
+Installed on one Bell Streamer from `addons/`, each built with `./gradlew --no-daemon assembleRelease`:
+
+- `nepali-calendar`, `weather`, `photo-screensaver`, `sleep-timer`, `bluetooth-connect`, `headphones`.
+- `cp24-shortcut`: a Home tile that opens CP24 in the Fibe app. The call sign is in
+  `ChannelActivity.java`; change it for another channel.
+- `hindu-calendar` (Panchang): opens on the North Indian calendar with Toronto picked from the TV's
+  time zone. Its readings were not compared against a printed panchang.
+- `world-clock`: starts with Local, London and Sydney. For other first-run clocks change `DEFAULTS` in
+  `ClockModel.java` before building (this box uses Local and `Asia/Kathmandu`), or use Add city.
+
+Home asks once per add-on whether to show its card.
+
 ## Not tested
 
 Other Bell boxes (the ARRIS VIP7802 is a different device), other firmware versions, and a factory
