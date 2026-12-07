@@ -5,6 +5,11 @@ A fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) set up
 Everything outside this folder and the launcher changes listed below is the upstream project, under its
 MIT licence.
 
+## Let Claude do it
+
+[PROMPT.md](PROMPT.md) is a prompt for Claude Code that asks for the box's IP address and then does
+the whole setup below by itself.
+
 ## What is here
 
 - `debloat.txt`: 13 packages disabled (not uninstalled) on this box, with opt-in lines for Assistant,
@@ -65,8 +70,8 @@ Home asks once per add-on whether to show its card.
 Other Bell boxes (the ARRIS VIP7802 is a different device), other firmware versions, and a factory
 reset with the Play Auto Install package disabled.
 
-## Wallpapers
+## Wallpapers and theme
 
-`wallpapers/` holds five 1920x1080 pictures used as the Home wallpaper on this box (moon walk, star cat,
-fire bird and two hummingbirds). Copy the ones you want into a theme's `wallpapers/` folder; see
-`themes/CREATE_A_THEME.md`.
+`theme/` is the theme used on this box: `config.json` plus five 1920x1080 pictures in `wallpapers/`
+(moon walk, star cat, fire bird and two hummingbirds), shown in turn. Push it with
+`tools	heme.ps1 -TvHost <tv ip> bell-streamer-askey	heme`.
