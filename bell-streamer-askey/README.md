@@ -50,3 +50,9 @@ tools\restore.ps1 -TvHost <tv ip> bell-streamer-askey\debloat.txt
 
 Other Bell boxes (the ARRIS VIP7802 is a different device), other firmware versions, and a factory
 reset with the Play Auto Install package disabled.
+
+## Wallpapers
+
+`wallpapers/` holds five 1920x1080 pictures used as the Home wallpaper on this box (moon walk, star cat,
+fire bird and two hummingbirds). Copy the ones you want into a theme's `wallpapers/` folder; see
+`themes/CREATE_A_THEME.md`.
