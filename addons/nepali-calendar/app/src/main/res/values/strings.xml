@@ -6,6 +6,9 @@
     <string name="screensaver">Screensaver</string>
     <string name="screensaver_missing">Screensaver settings are unavailable on this TV.</string>
     <string name="out_of_range">Bikram Sambat dates are available for BS %1$d to %2$d. Check the TV\'s date.</string>
+    <!-- The place the Gregorian date is for, e.g. Canada: the two dates then read "Nepal · ..." and
+         "Canada · ...". Empty: neither is labelled. -->
+    <string name="local_date_label" translatable="false"></string>
     <string-array name="national_days">
         <item>Happy New Year · नयाँ वर्षको शुभकामना</item>
         <item>Loktantra Diwas · लोकतन्त्र दिवस</item>

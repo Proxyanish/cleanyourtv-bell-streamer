@@ -129,11 +129,15 @@ final class CalendarPanel extends LinearLayout {
     private void refresh() {
         ZonedDateTime now = ZonedDateTime.now();
         Locale locale = Locale.getDefault();
-        LocalDate date = now.toLocalDate();
+        // The Bikram Sambat date is Nepal's; the clock and the Gregorian line stay in the set's own zone.
+        LocalDate date = LocalDate.now(java.time.ZoneId.of("Asia/Kathmandu"));
         BikramSambat today = BikramSambat.of(date);
         clock.setText(DateTimeFormatter.ofPattern(
                 android.text.format.DateFormat.is24HourFormat(getContext()) ? "HH:mm" : "h:mm a", locale).format(now));
-        gregorian.setText(DateTimeFormatter.ofPattern(
+        // local_date_label names the place the Gregorian line is for ("Canada"); set, the Bikram Sambat line is
+        // marked "Nepal" to match, since the two can be a day apart. Empty, both lines are unlabelled.
+        String here = getResources().getString(R.string.local_date_label).trim();
+        gregorian.setText((here.isEmpty() ? "" : here + "  \u00b7  ") + DateTimeFormatter.ofPattern(
                 android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMyyyy"), locale).format(now));
         if (today == null || !BikramSambat.supported(today.year)) {
             nepali.setVisibility(View.GONE);
@@ -146,7 +150,7 @@ final class CalendarPanel extends LinearLayout {
             return;
         }
         nepali.setText(NepaliDate.text(today, date));
-        latin.setText(NepaliDate.latin(today));
+        latin.setText((here.isEmpty() ? "" : "Nepal  \u00b7  ") + NepaliDate.latin(today));
         nepali.setVisibility(View.VISIBLE);
         latin.setVisibility(View.VISIBLE);
         int day = NepaliDate.nationalDay(today);

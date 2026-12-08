@@ -79,7 +79,8 @@ answers but refuses the key, tell me to choose "Always allow" on the TV's "Allow
 - What is left for me on the TV: Google sign-in, any app from the Play Store (iMPlayer was used
   here), pairing a Bluetooth speaker, the city in the Weather add-on.
 - What I can personalise, each a value in `config.xml` followed by step 5 and step 7 again:
-  the Fibe tile's name (`app_labels`, "Home TV"), `greeting_name`, `credit_line`, `latitude` and
+  the Fibe tile's name (`app_labels`, "Home TV"), `greeting_name`, `credit_line`, `local_date_label` (the place name shown beside the English date,
+  while the Nepali date follows Nepal time), `latitude` and
   `longitude` for the weather line, `dock_apps` and `columns` for the dock, `hidden_apps` for tiles to
   hide; `preferred_speaker` in the Bluetooth add-on's `strings.xml` for the speaker to reconnect; the
   call sign in the CP24 add-on's `ChannelActivity.java` for another channel.

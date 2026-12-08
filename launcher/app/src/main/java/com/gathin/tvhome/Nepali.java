@@ -59,13 +59,19 @@ final class Nepali {
         return new int[] {start.getYear() - 593, month + 1, left + 1};
     }
 
+    /**
+     * The Bikram Sambat date is the one in Nepal, whatever zone the set is in: a household abroad reads it to know
+     * the day back home, while the Gregorian date beside it stays the set's own.
+     */
+    private static final java.time.ZoneId NEPAL = java.time.ZoneId.of("Asia/Kathmandu");
+
     /** "मंसिर २०, २०८३", or empty outside the table. */
     static String shortLine(Resources res) {
         if (res.getBoolean(R.bool.bengali_date)) {
             int[] bn = bengali(LocalDate.now());
             return BN_MONTHS[bn[1] - 1] + " " + digits(bn[2], '০') + ", " + digits(bn[0], '০');
         }
-        BikramSambat bs = BikramSambat.of(LocalDate.now());
+        BikramSambat bs = BikramSambat.of(LocalDate.now(NEPAL));
         return bs == null ? "" : MONTHS[bs.month - 1] + " " + digits(bs.day, '०') + ", " + digits(bs.year, '०');
     }
 
@@ -74,28 +80,35 @@ final class Nepali {
         String gregorian = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault()));
         boolean bengali = res.getBoolean(R.bool.bengali_date);
         int year, month, day;
+        // The weekday printed beside the Bikram Sambat date is Nepal's too.
+        LocalDate there = bengali ? date : LocalDate.now(NEPAL);
         if (bengali) {
             int[] bn = bengali(date);
             year = bn[0];
             month = bn[1];
             day = bn[2];
         } else {
-            BikramSambat bs = BikramSambat.of(date);
+            BikramSambat bs = BikramSambat.of(there);
             if (bs == null) return gregorian;
             year = bs.year;
             month = bs.month;
             day = bs.day;
         }
         char zero = bengali ? '০' : '०';
-        int weekday = date.getDayOfWeek().getValue() % 7;
+        int weekday = there.getDayOfWeek().getValue() % 7;
         SpannableStringBuilder out = new SpannableStringBuilder();
         out.append((bengali ? BN_WEEKDAYS : WEEKDAYS)[weekday]).append(", ")
                 .append((bengali ? BN_MONTHS : MONTHS)[month - 1])
                 .append(" ").append(digits(day, zero)).append(", ").append(digits(year, zero));
         int small = out.length();
-        out.append("\n").append((bengali ? BN_MONTHS_LATIN : MONTHS_LATIN)[month - 1]).append(" ")
+        // local_date_label names the place the Gregorian line is for ("Canada"); set, the Bikram Sambat line is
+        // marked "Nepal" to match, since the two can be a day apart. Empty, both lines are unlabelled.
+        String here = bengali ? "" : res.getString(R.string.local_date_label).trim();
+        out.append("\n").append(here.isEmpty() ? "" : "Nepal  ·  ")
+                .append((bengali ? BN_MONTHS_LATIN : MONTHS_LATIN)[month - 1]).append(" ")
                 .append(String.valueOf(day)).append(", ")
-                .append(String.valueOf(year)).append(" BS\n").append(gregorian);
+                .append(String.valueOf(year)).append(" BS\n")
+                .append(here.isEmpty() ? "" : here + "  ·  ").append(gregorian);
         out.setSpan(new RelativeSizeSpan(0.62f), small, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         out.setSpan(new ForegroundColorSpan(0xCCFFFFFF), small, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return out;
